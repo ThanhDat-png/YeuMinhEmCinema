@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Data;
 
 namespace YeuMinhEmCinema.Web.ViewModels;
-
 /// <summary>Chỉ nhận mã ghế, mã sản phẩm và số lượng; không nhận giá từ trình duyệt.</summary>
 public class DatVeModel
 {
@@ -11,19 +10,16 @@ public class DatVeModel
         get;
         set;
     }
-
     public Guid MaYeuCau
     {
         get;
         set;
     }
-
     public List<int> Ghe
     {
         get;
         set;
     } = [];
-
     public List<FnbChon> Fnb
     {
         get;
@@ -44,25 +40,21 @@ public class DatVeModel
         get;
         set;
     }
-
     public DataRow? Suat
     {
         get;
         set;
     }
-
     public DataTable SoDo
     {
         get;
         set;
     } = new();
-
     public DataTable Menu
     {
         get;
         set;
     } = new();
-
     public bool ChonBap
     {
         get;
@@ -95,7 +87,6 @@ public class DonModel
         get;
         set;
     } = new();
-
     public bool ChoPhepMoPhong
     {
         get;
@@ -111,21 +102,17 @@ public class LichSuModel
         get;
         set;
     } = new();
-
     public int Trang
     {
         get;
         set;
     } = 1;
-
     public int Tong
     {
         get;
         set;
     }
-
     public int TongTrang => (int)Math.Ceiling(Tong / 10.0);
-
     public string? TrangThai
     {
         get;

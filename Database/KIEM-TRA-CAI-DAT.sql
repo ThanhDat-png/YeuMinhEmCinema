@@ -1,6 +1,6 @@
 ﻿-- Chỉ đọc; kiểm sự tồn tại đối tượng, không thay đổi schema/dữ liệu hoặc xác nhận toàn bộ nghiệp vụ.
 -- Đổi USE dưới đây sang đúng database cần kiểm tra; kiểm thử trong phiên chỉ dùng Test.
-USE YeuMinhEmCinema;
+USE YeuMinhEmCinema_Test;
 GO
 SELECT SERVERPROPERTY('ProductVersion') PhienBanSQL,compatibility_level FROM sys.databases WHERE name=DB_NAME();
 SELECT v.TenBang BangConThieu FROM(VALUES(N'Phim'),(N'Rap'),(N'PhongChieu'),(N'LoaiGhe'),(N'Ghe'),(N'SuatChieu'),(N'GiaVe'),(N'FnbSanPham'),(N'FnbComboChiTiet'),(N'TaiKhoan'),(N'VaiTro'),(N'Quyen'),(N'TaiKhoanVaiTro'),(N'VaiTroQuyen'),(N'KhachHang'),(N'NhanVien'),(N'NhanVienRap'),(N'DonHang'),(N'ChiTietVe'),(N'ChiTietDonFnb'),(N'ChiTietComboDaBan'),(N'GiuGhe'),(N'ThanhToan'),(N'Ve'),(N'HoanTien'),(N'TheLoai'),(N'PhimTheLoai'))v(TenBang) WHERE OBJECT_ID(N'dbo.'+v.TenBang,N'U') IS NULL;

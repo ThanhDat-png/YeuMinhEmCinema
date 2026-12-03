@@ -1,4 +1,5 @@
 ﻿using System.Data;
+
 namespace YeuMinhEmCinema.Admin;
 
 internal sealed class FormFnb : Form
@@ -9,17 +10,15 @@ internal sealed class FormFnb : Form
         Width = 200,
         MaxLength = 30,
         CharacterCasing = CharacterCasing.Upper
-    },
-        _ten = new()
-        {
-            Width = 550,
-            MaxLength = 150
-        },
-        _size = new()
-        {
-            Width = 300,
-            MaxLength = 50
-        };
+    }, _ten = new()
+    {
+        Width = 550,
+        MaxLength = 150
+    }, _size = new()
+    {
+        Width = 300,
+        MaxLength = 50
+    };
     private readonly ComboBox _nhom = LichChieuUi.Combo(200), _mon = LichChieuUi.Combo(440);
     private readonly NumericUpDown _gia = GiaVeFnbUi.Gia(), _sl = new()
     {
@@ -45,7 +44,10 @@ internal sealed class FormFnb : Form
     };
     private readonly Button _luu;
     private bool _busy;
-
+    /// <summary>
+    /// Tạo form thêm hoặc sửa sản phẩm, bảng thành phần combo và các sự kiện lựa chọn nhóm, thêm món, lưu, nạp dữ liệu.
+    /// </summary>
+    /// <param name="row">Dòng sản phẩm cũ; null để thêm sản phẩm hoặc combo mới.</param>
     public FormFnb(DataRow? row)
     {
         _row = row;
@@ -72,7 +74,8 @@ internal sealed class FormFnb : Form
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false
         };
-        body.Controls.AddRange(new Control[]
+        body.Controls.AddRange(
+            new Control[]
             {
                 LichChieuUi.Nhom("Mã hàng (A–Z, 0–9, _ hoặc -)", _code),
                 LichChieuUi.Nhom("Tên sản phẩm", _ten),
@@ -109,15 +112,22 @@ internal sealed class FormFnb : Form
             _mon,
             _sl
         });
+        // Nhấp thêm thành phần chuyển món và số lượng đang chọn sang ThemMon.
         bar.Controls.Add(LichChieuUi.Nut("Thêm thành phần", (_, _) => ThemMon()));
-        bar.Controls.Add(LichChieuUi.Nut("Bỏ dòng chọn", (_, _) =>
-        {
-            if (_grid.CurrentRow?.DataBoundItem is DataRowView rv)
-                rv.Row.Delete();
-        }));
-        _combo.Controls.AddRange(new Control[]
+        // Nhấp bỏ dòng đánh dấu xóa DataRow thành phần; chưa ghi xuống SQL tại đây.
+        bar.Controls.Add(
+            LichChieuUi.Nut(
+                "Bỏ dòng chọn",
+                (_, _) =>
+                {
+                    if (_grid.CurrentRow?.DataBoundItem is DataRowView rv)
+                        rv.Row.Delete();
+                }));
+        _combo.Controls.AddRange(
+            new Control[]
             {
-                GiaVeFnbUi.GhiChu("Thành phần combo: chỉ chọn món lẻ đang bật bán. Số lượng 1–99. Giá combo nhập riêng, không tự cộng giá món."),
+                GiaVeFnbUi.GhiChu(
+                    "Thành phần combo: chỉ chọn món lẻ đang bật bán. Số lượng 1–99. Giá combo nhập riêng, không tự cộng giá món."),
                 bar,
                 _grid
             });
@@ -126,8 +136,10 @@ internal sealed class FormFnb : Form
             AutoSize = true,
             Dock = DockStyle.Fill
         };
+        // Nhấp lưu kiểm tra và ghi sản phẩm, combo bằng Luu.
         _luu = LichChieuUi.Nut("Lưu", (_, _) => Luu(), true);
         actions.Controls.Add(_luu);
+        // Nhấp đóng kết thúc hộp thoại sản phẩm.
         var close = LichChieuUi.Nut("Đóng", (_, _) => Close());
         close.DialogResult = DialogResult.Cancel;
         actions.Controls.Add(close);
@@ -136,16 +148,22 @@ internal sealed class FormFnb : Form
         panel.Controls.Add(body, 0, 0);
         panel.Controls.Add(actions, 0, 1);
         Controls.Add(panel);
+        // Đổi nhóm chỉ hiện cấu hình thành phần khi chọn Combo.
         _nhom.SelectedIndexChanged += (_, _) => _combo.Visible = _nhom.Text == "Combo";
         _combo.Visible = false;
+        // Khi form sản phẩm nạp, đọc danh mục và dữ liệu cũ qua Nap.
         Load += (_, _) => Nap();
     }
 
+    /// <summary>
+    /// Nạp món lẻ qua GiaVeFnbDAL.MonLe và điền dữ liệu sản phẩm, thành phần combo khi sửa; khóa lưu nếu nạp lỗi.
+    /// </summary>
     private void Nap()
     {
         try
         {
             LichChieuUi.Gan(_mon, GiaVeFnbDAL.MonLe(), "MaSanPham", "TenHienThi", "— Chọn món —");
+
             if (_row != null)
             {
                 _code.Text = _row["MaHang"].ToString();
@@ -154,6 +172,7 @@ internal sealed class FormFnb : Form
                 _size.Text = _row["KichCo"].ToString();
                 _gia.Value = Convert.ToDecimal(_row["DonGia"]);
                 _ban.Checked = Convert.ToBoolean(_row["DangBan"]);
+
                 foreach (DataRow p in GiaVeFnbDAL.ThanhPhan(Convert.ToInt32(_row["MaSanPham"])).Rows)
                     _parts.Rows.Add(p["MaThanhPhan"], p["MaHang"], p["TenSanPham"], p["SoLuong"]);
             }
@@ -165,68 +184,99 @@ internal sealed class FormFnb : Form
         }
     }
 
+    /// <summary>
+    /// Thêm món được chọn vào bảng thành phần combo; cộng dồn nếu đã tồn tại và chặn số lượng vượt 99.
+    /// </summary>
     private void ThemMon()
     {
         var ma = LichChieuUi.Ma(_mon);
+
         if (!ma.HasValue)
         {
             MessageBox.Show(this, "Chọn món lẻ trước.");
+
             return;
         }
+
         foreach (DataRow row in _parts.Rows)
         {
             if (row.RowState == DataRowState.Deleted)
                 continue;
+
             if (Convert.ToInt32(row["MaThanhPhan"]) == ma.Value)
             {
                 int n = Convert.ToInt32(row["SoLuong"]) + (int)_sl.Value;
+
                 if (n > 99)
                 {
                     MessageBox.Show(this, "Tổng số lượng mỗi thành phần tối đa 99.");
+
                     return;
                 }
+
                 row["SoLuong"] = n;
+
                 return;
             }
         }
+
         string text = _mon.Text;
         int idx = text.IndexOf(" — ", StringComparison.Ordinal);
-        _parts.Rows.Add(ma.Value, idx >= 0 ? text[.. idx] : text, idx >= 0 ? text[(idx + 3) ..] : text, (int)_sl.Value);
+        _parts.Rows.Add(ma.Value, idx >= 0 ? text[..idx] : text, idx >= 0 ? text[(idx + 3)..] : text, (int)_sl.Value);
     }
 
+    /// <summary>
+    /// Kiểm tra mã hàng, tên và thành phần combo, xác nhận khi chuyển combo thành món lẻ rồi gọi GiaVeFnbDAL.LuuFnb cùng phiên bản.
+    /// </summary>
     private void Luu()
     {
         if (_busy)
             return;
+
         string code = _code.Text.Trim();
-        if (code.Length == 0 || code.Any(c => !(c is >= 'A' and <= 'Z' || c is >= '0' and <= '9' || c is '_' or '-'))
+
+        if (code.Length == 0
+            || code.Any(c => !(c is >= 'A' and <= 'Z'
+            || c is >= '0' and <= '9'
+            || c is '_' or '-'))
             || string.IsNullOrWhiteSpace(_ten.Text))
         {
             MessageBox.Show(this, "Nhập mã hàng hợp lệ và tên sản phẩm.");
+
             return;
         }
+
         var parts = GiaVeFnbDAL.TaoThanhPhan();
+
         if (_nhom.Text == "Combo")
             foreach (DataRow row in _parts.Rows)
-            if (row.RowState != DataRowState.Deleted)
-            parts.Rows.Add(row["MaThanhPhan"], row["SoLuong"]);
+                if (row.RowState != DataRowState.Deleted)
+                    parts.Rows.Add(row["MaThanhPhan"], row["SoLuong"]);
+
         if (_nhom.Text == "Combo" && parts.Rows.Count == 0)
         {
             MessageBox.Show(this, "Thêm ít nhất một thành phần cho combo.");
+
             return;
         }
-        if (_row != null && _row["Nhom"].ToString() == "Combo" && _nhom.Text != "Combo"
-            &&
-            MessageBox.Show(this,
-                "Đổi sang món lẻ sẽ bỏ cấu hình thành phần combo. Tiếp tục?",
-                "Xác nhận",
-                MessageBoxButtons.YesNo) != DialogResult.Yes)
+
+        if (_row != null
+            && _row["Nhom"].ToString() == "Combo"
+            && _nhom.Text != "Combo"
+            && MessageBox.Show(
+            this,
+            "Đổi sang món lẻ sẽ bỏ cấu hình thành phần combo. Tiếp tục?",
+            "Xác nhận",
+            MessageBoxButtons.YesNo) != DialogResult.Yes)
             return;
+
         _busy = true;
         _luu.Enabled = false;
+
         try
         {
-            GiaVeFnbDAL.LuuFnb(_row == null ? null : Convert.ToInt32(_row["MaSanPham"]),
+            GiaVeFnbDAL.LuuFnb(
+                _row == null ? null : Convert.ToInt32(_row["MaSanPham"]),
                 code,
                 _ten.Text,
                 _nhom.Text,

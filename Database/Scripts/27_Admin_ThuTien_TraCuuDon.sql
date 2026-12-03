@@ -1,4 +1,4 @@
-﻿USE YeuMinhEmCinema;
+﻿USE YeuMinhEmCinema_Test;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;

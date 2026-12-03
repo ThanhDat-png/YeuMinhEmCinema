@@ -6,6 +6,5 @@ public static class CauHinh
     {
         get;
         set;
-    } = Environment.GetEnvironmentVariable("YMC_CONNECTION")
-    ?? @"Server=.\SQLEXPRESS;Database=YeuMinhEmCinema;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+    } = Environment.GetEnvironmentVariable("YMC_CONNECTION") ?? @"Server=.\SQLEXPRESS;Database=YeuMinhEmCinema;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
 }

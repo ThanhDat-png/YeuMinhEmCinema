@@ -3,37 +3,60 @@ using Microsoft.Data.SqlClient;
 using static YeuMinhEmCinema.Web.Data.WebDb;
 
 namespace YeuMinhEmCinema.Web.Data;
-
 /// <summary>Danh mục công khai và lịch chỉ gồm suất được phép bán theo thủ tục SQL.</summary>
 public class PhimData
 {
     private readonly WebDb db;
-
+    /// <summary>
+    /// Nhận WebDb từ DI để phục vụ dữ liệu phim, rạp và lịch chiếu công khai.
+    /// </summary>
+    /// <param name="db">Thành phần kết nối và thực thi lệnh SQL dùng chung của Web.</param>
     public PhimData(WebDb db)
     {
         this.db = db;
     }
 
+    /// <summary>
+    /// Đọc danh mục phim Đang chiếu, Sắp chiếu để nạp bộ lọc lịch chiếu Web.
+    /// </summary>
+    /// <returns>Bảng mã và tên phim sắp theo tên.</returns>
     public virtual DataTable DanhSach()
     {
-        return db.Table("SELECT MaPhim,TenPhim FROM dbo.Phim WHERE TrangThai IN(N'Đang chiếu',N'Sắp chiếu') ORDER BY TenPhim");
+        return db.Table(
+            "SELECT MaPhim,TenPhim FROM dbo.Phim WHERE TrangThai IN(N'Đang chiếu',N'Sắp chiếu') ORDER BY TenPhim");
     }
 
+    /// <summary>
+    /// Đọc các rạp đang hoạt động để hiển thị danh mục và làm bộ lọc.
+    /// </summary>
+    /// <returns>Bảng mã, tên và địa chỉ rạp.</returns>
     public virtual DataTable Rap()
     {
         return db.Table("SELECT MaRap,TenRap,DiaChi FROM dbo.Rap WHERE TrangThai=N'Đang hoạt động' ORDER BY MaRap");
     }
 
+    /// <summary>
+    /// Gọi sp_YMC_WebChiTietPhim để lấy phim được công khai theo mã.
+    /// </summary>
+    /// <param name="id">Mã phim cần xem chi tiết.</param>
+    /// <returns>Dòng chi tiết hoặc null khi thủ tục không trả phim.</returns>
     public virtual DataRow? ChiTiet(int id)
     {
         var table = db.Table("dbo.sp_YMC_WebChiTietPhim", true, P("@MaPhim", id));
+
         return table.Rows.Count == 0 ? null : table.Rows[0];
     }
 
     /// <summary>Lấy tối đa 18 suất tương lai, gần nhất trước; không bắt khách đoán ngày có lịch.</summary>
+    /// <remarks>Tra tối đa 18 suất mở bán trong tương lai với phim, rạp, phòng đủ điều kiện; đếm ghế hoạt động chưa bị đơn đã trả hoặc đơn giữ còn hạn chiếm.</remarks>
+    /// <param name="phim">Mã phim được chọn; null nếu không giới hạn phim trong bộ lọc cho phép rỗng.</param>
+    /// <param name="rap">Mã rạp dùng để giới hạn phạm vi dữ liệu; null nếu không lọc rạp.</param>
+    /// <param name="ngay">Ngày dùng để tra dữ liệu; phần giờ được bỏ khi lọc theo ngày.</param>
+    /// <returns>Bảng suất gần nhất theo bộ lọc, kèm số ghế trống.</returns>
     public virtual DataTable GanNhat(int? phim, int? rap, DateTime? ngay = null)
     {
-        return db.Table("""
+        return db.Table(
+            """
             SELECT TOP (18) s.MaSuatChieu,f.MaPhim,f.TenPhim,f.Poster,r.MaRap,r.TenRap,r.DiaChi,p.TenPhong,p.DinhDang,
                 s.GioBatDau,s.GioKetThuc,
                 (SELECT COUNT(*) FROM dbo.Ghe g
@@ -68,9 +91,13 @@ public class PhimData
     }
 
     /// <summary>Mỗi phim xuất hiện một lần nếu có suất tương lai đang mở bán tại rạp.</summary>
+    /// <remarks>Gom phim đang chiếu có suất mở bán trong tương lai tại rạp hoạt động và lấy giờ suất gần nhất của từng phim.</remarks>
+    /// <param name="rap">Mã rạp dùng để giới hạn phạm vi dữ liệu.</param>
+    /// <returns>Bảng phim tại rạp sắp theo suất gần nhất.</returns>
     public virtual DataTable PhimTaiRap(int rap)
     {
-        return db.Table("""
+        return db.Table(
+            """
             SELECT f.MaPhim,f.TenPhim,f.Poster,f.ThoiLuong,f.GioiHanTuoi,
                 MIN(s.GioBatDau) AS SuatGanNhat
             FROM dbo.Phim f
@@ -88,9 +115,15 @@ public class PhimData
             P("@Rap", rap));
     }
 
+    /// <summary>
+    /// Gọi sp_YMC_WebLichChieu để lấy suất của một phim theo ngày và rạp tùy chọn.
+    /// </summary>
+    /// <param name="phim">Mã phim được chọn để tra cứu hoặc lưu dữ liệu.</param>
+    /// <param name="rap">Mã rạp dùng để giới hạn phạm vi dữ liệu; null nếu không lọc rạp.</param>
+    /// <param name="ngay">Ngày dùng để tra dữ liệu; phần giờ được bỏ khi lọc theo ngày.</param>
+    /// <returns>Bảng lịch chiếu do thủ tục trả về.</returns>
     public virtual DataTable Lich(int phim, int? rap, DateTime ngay)
     {
-        return db.Table("dbo.sp_YMC_WebLichChieu", true,
-        P("@MaPhim", phim), P("@Ngay", ngay.Date), P("@MaRap", rap));
+        return db.Table("dbo.sp_YMC_WebLichChieu", true, P("@MaPhim", phim), P("@Ngay", ngay.Date), P("@MaRap", rap));
     }
 }

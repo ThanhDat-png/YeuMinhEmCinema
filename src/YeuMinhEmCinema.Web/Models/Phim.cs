@@ -1,5 +1,4 @@
 namespace YeuMinhEmCinema.Web.Models;
-
 /// <summary>Thông tin công khai từ thủ tục danh sách phim hiện có.</summary>
 public class Phim
 {
@@ -8,37 +7,31 @@ public class Phim
         get;
         set;
     }
-
     public string TenPhim
     {
         get;
         set;
     } = "";
-
     public int ThoiLuong
     {
         get;
         set;
     }
-
     public DateTime NgayKhoiChieu
     {
         get;
         set;
     }
-
     public string GioiHanTuoi
     {
         get;
         set;
     } = "";
-
     public string TrangThai
     {
         get;
         set;
     } = "";
-
     public string? Poster
     {
         get;
@@ -57,13 +50,13 @@ public class Phim
                 {
                     return Poster;
                 }
-                if (Uri.TryCreate(Poster, UriKind.Absolute, out var uri)
-                    &&
-                    (uri.Scheme == "https" || uri.Scheme == "http"))
+
+                if (Uri.TryCreate(Poster, UriKind.Absolute, out var uri) && (uri.Scheme == "https" || uri.Scheme == "http"))
                 {
                     return uri.AbsoluteUri;
                 }
             }
+
             return "/images/poster-placeholder.svg";
         }
     }

@@ -7,21 +7,19 @@ namespace YeuMinhEmCinema.Admin
         private readonly int _maPhong = 0;
         private readonly int _maRapMacDinh = 0;
         private readonly bool _laChucNangSua = false;
-
         /// <summary>
         /// Khởi tạo form ở chế độ Thêm phòng chiếu mới.
         /// </summary>
+        /// <remarks>Khởi tạo form thêm phòng, nạp rạp và đặt định dạng, trạng thái mặc định.</remarks>
+        /// <param name="maRapMacDinh">Mã rạp chọn sẵn khi thêm phòng; 0 nếu chưa chỉ định.</param>
         public FormThemSuaPhongChieu(int maRapMacDinh = 0)
         {
             InitializeComponent();
             _maRapMacDinh = maRapMacDinh;
             _laChucNangSua = false;
-
             lblTieuDeForm.Text = "🎬 THÊM PHÒNG CHIẾU MỚI";
             btnLuu.Text = "Thêm phòng";
-
             NapDanhSachRap();
-
             cboDinhDang.SelectedIndex = 0; // 2D Digital
             cboTrangThai.SelectedIndex = 0; // Đang hoạt động
         }
@@ -29,17 +27,21 @@ namespace YeuMinhEmCinema.Admin
         /// <summary>
         /// Khởi tạo form ở chế độ Sửa phòng chiếu.
         /// </summary>
+        /// <remarks>Khởi tạo form sửa phòng và nạp phòng theo mã; thân hàm luôn đặt chế độ sửa thành true.</remarks>
+        /// <param name="maPhong">Mã phòng chiếu cần tra cứu hoặc thao tác.</param>
+        /// <param name="laChucNangSua">Tham số hiện không được đọc; constructor luôn đặt form ở chế độ sửa.</param>
         public FormThemSuaPhongChieu(int maPhong, bool laChucNangSua) : this()
         {
             _maPhong = maPhong;
             _laChucNangSua = true;
-
             lblTieuDeForm.Text = $"🎬 CHỈNH SỬA PHÒNG CHIẾU (MÃ: {_maPhong})";
             btnLuu.Text = "Cập nhật";
-
             TaiDuLieuPhongCu();
         }
 
+        /// <summary>
+        /// Nạp rạp qua RapDAL vào hộp chọn và ưu tiên mã rạp mặc định nếu được truyền vào.
+        /// </summary>
         private void NapDanhSachRap()
         {
             try
@@ -64,11 +66,15 @@ namespace YeuMinhEmCinema.Admin
             }
         }
 
+        /// <summary>
+        /// Đọc phòng qua PhongChieuDAL để điền rạp, tên, định dạng, trạng thái; đóng form khi không đọc được dữ liệu.
+        /// </summary>
         private void TaiDuLieuPhongCu()
         {
             try
             {
                 DataRow? row = PhongChieuDAL.LayPhongTheoMa(_maPhong);
+
                 if (row == null)
                 {
                     MessageBox.Show(
@@ -77,6 +83,7 @@ namespace YeuMinhEmCinema.Admin
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     Close();
+
                     return;
                 }
 
@@ -86,16 +93,16 @@ namespace YeuMinhEmCinema.Admin
                 }
 
                 txtTenPhong.Text = row["TenPhong"]?.ToString() ?? "";
-
                 string dinhDang = row["DinhDang"]?.ToString() ?? "2D Digital";
                 int idxDinhDang = cboDinhDang.Items.IndexOf(dinhDang);
+
                 if (idxDinhDang < 0)
                 {
                     cboDinhDang.Items.Add(dinhDang);
                     idxDinhDang = cboDinhDang.Items.Count - 1;
                 }
-                cboDinhDang.SelectedIndex = idxDinhDang;
 
+                cboDinhDang.SelectedIndex = idxDinhDang;
                 string trangThai = row["TrangThai"]?.ToString() ?? "Đang hoạt động";
                 int idxTrangThai = cboTrangThai.Items.IndexOf(trangThai);
                 cboTrangThai.SelectedIndex = idxTrangThai >= 0 ? idxTrangThai : 0;
@@ -111,15 +118,22 @@ namespace YeuMinhEmCinema.Admin
             }
         }
 
+        /// <summary>
+        /// Kiểm tra rạp và tên phòng rồi gọi PhongChieuDAL.ThemPhong hoặc CapNhatPhong; trả OK nếu lưu thành công.
+        /// </summary>
+        /// <param name="sender">Đối tượng phát sinh sự kiện giao diện.</param>
+        /// <param name="e">Thông tin sự kiện do WinForms truyền vào.</param>
         private void btnLuu_Click(object sender, EventArgs e)
         {
             if (cboRap.SelectedValue == null)
             {
-                MessageBox.Show("Vui lòng chọn cụm rạp cho phòng chiếu.",
+                MessageBox.Show(
+                    "Vui lòng chọn cụm rạp cho phòng chiếu.",
                     "Thiếu thông tin",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 cboRap.Focus();
+
                 return;
             }
 
@@ -130,11 +144,9 @@ namespace YeuMinhEmCinema.Admin
 
             if (string.IsNullOrWhiteSpace(tenPhong))
             {
-                MessageBox.Show("Vui lòng nhập tên phòng chiếu.",
-                    "Thiếu thông tin",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng nhập tên phòng chiếu.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtTenPhong.Focus();
+
                 return;
             }
 
@@ -152,22 +164,21 @@ namespace YeuMinhEmCinema.Admin
 
             if (thanhCong)
             {
-                MessageBox.Show(thongBao,
-                    "Thông báo thành công",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                MessageBox.Show(thongBao, "Thông báo thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 DialogResult = DialogResult.OK;
                 Close();
             }
             else
             {
-                MessageBox.Show(thongBao,
-                    "Lỗi lưu phòng chiếu",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                MessageBox.Show(thongBao, "Lỗi lưu phòng chiếu", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
+        /// <summary>
+        /// Đóng form phòng chiếu với kết quả Cancel khi bấm hủy.
+        /// </summary>
+        /// <param name="sender">Đối tượng phát sinh sự kiện giao diện.</param>
+        /// <param name="e">Thông tin sự kiện do WinForms truyền vào.</param>
         private void btnHuy_Click(object sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;

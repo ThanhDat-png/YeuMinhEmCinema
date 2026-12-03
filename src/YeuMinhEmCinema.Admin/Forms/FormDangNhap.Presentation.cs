@@ -6,13 +6,13 @@ public partial class FormDangNhap
     private void KhoiTaoGiaoDienCinemaBlue()
     {
         SuspendLayout();
+
         try
         {
             Font = new Font("Segoe UI", 10F);
             ClientSize = new Size(580, 410);
             BackColor = AdminTheme.Background;
             Text = "YeuMinhEm Cinema · Đăng nhập quản trị";
-
             var heading = new Panel
             {
                 Name = "LoginHeading",
@@ -49,7 +49,6 @@ public partial class FormDangNhap
             heading.Controls.Add(title);
             heading.Controls.Add(caption);
             Controls.Add(heading);
-
             lblTenDangNhap.Location = new Point(33, 165);
             txtTenDangNhap.Location = new Point(205, 161);
             txtTenDangNhap.Width = 338;

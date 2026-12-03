@@ -2,6 +2,9 @@ namespace YeuMinhEmCinema.Admin;
 
 public partial class UcTongQuan : UcBaoCaoThongKe
 {
+    /// <summary>
+    /// Bọc trang báo cáo tổng quan bằng bố cục có AdminWelcomeCard phía trên và điều chỉnh chiều cao thẻ khi đổi kích thước.
+    /// </summary>
     public UcTongQuan() : base()
     {
         // Chỉ bọc bố cục cũ: giữ nguyên các bộ lọc, nút, bảng, biểu đồ và sự kiện.
@@ -20,11 +23,11 @@ public partial class UcTongQuan : UcBaoCaoThongKe
             Dock = DockStyle.Fill,
             Margin = new Padding(0, 0, 0, 12)
         };
-
         Controls.Remove(PageLayout);
         shell.Controls.Add(banner, 0, 0);
         shell.Controls.Add(PageLayout, 0, 1);
         Controls.Add(shell);
+        // Đổi kích thước tổng quan giảm thẻ chào xuống 100 nếu chiều cao dưới 600, còn lại dùng 118.
         Resize += (_, _) => shell.RowStyles[0].Height = ClientSize.Height < 600 ? 100 : 118;
     }
 }

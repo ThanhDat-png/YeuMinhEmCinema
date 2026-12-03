@@ -180,3 +180,14 @@ Tạo thêm TheLoai (tên UNIQUE không phân biệt hoa/thường, mô tả, Da
 Tên trim, tối đa100 ký tự; mô tả1000; không trùng kể cả đã ngừng. Phim cũ để trống hợp lệ. Ngừng giữ liên kết cũ, không cho gán mới; sử dụng lại được. Gán tập thể loại bằng TVP trong transaction và khóa YMC_Genre_Write. Không có UI xóa vật lý; không có rowversion chống ghi đè danh mục. Không đổi bảng Phim/giao dịch hoặc hợp đồng procedure Web/lưu phim cũ.
 
 Test10 có37 ca rollback; trước/sau upgrade giữ nguyên đối tượng/dữ liệu được audit. Chi tiết Docs/Admin/PHIEN-07-KET-QUA.md.
+
+## Sửa danh sách tài khoản nhân sự — SQL 31
+
+Khách hàng dùng chung bảng TaiKhoan, nhưng không thuộc danh sách nhân sự.
+Chạy riêng `Scripts/31_Admin_LocTaiKhoanNhanSu.sql` trên `YeuMinhEmCinema` đã cài 00–30.
+Sau đó bấm **Tải lại** ở màn hình Nhân viên Quyền, không cần khởi động lại hay build Admin.
+Danh sách giữ tài khoản có hồ sơ nhân viên hoặc vai trò ADMIN/QUAN_LY/BAN_VE/SOAT_VE;
+không loại nhân viên nghỉ việc hoặc tài khoản bị khóa khỏi công cụ quản trị.
+Tài khoản chỉ có KHACH_HANG không được hiện cả khi tìm theo tên hoặc mã tài khoản.
+Không đổi dữ liệu, quyền, mật khẩu hoặc cột trả về. File cài đặt chính và _Test đã bổ sung script 31 ở cuối;
+không chạy lại toàn bộ file cài đặt chỉ để áp dụng bản sửa này.

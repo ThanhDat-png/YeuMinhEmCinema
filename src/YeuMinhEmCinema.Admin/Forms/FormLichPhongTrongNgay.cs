@@ -10,7 +10,12 @@ public sealed class FormLichPhongTrongNgay : Form
         AutoSize = true,
         Padding = new Padding(8)
     };
-
+    /// <summary>
+    /// Tạo cửa sổ xem lịch của một phòng theo ngày, đặt ngày ban đầu và gắn thao tác tải lịch.
+    /// </summary>
+    /// <param name="maPhong">Mã phòng chiếu cần tra cứu hoặc thao tác.</param>
+    /// <param name="tenPhong">Tên phòng để lưu hoặc hiển thị trong cửa sổ.</param>
+    /// <param name="ngay">Ngày dùng để tra dữ liệu; phần giờ được bỏ khi lọc theo ngày.</param>
     public FormLichPhongTrongNgay(int maPhong, string tenPhong, DateTime ngay)
     {
         _ma = maPhong;
@@ -38,14 +43,19 @@ public sealed class FormLichPhongTrongNgay : Form
             Dock = DockStyle.Fill
         };
         bar.Controls.Add(_ngay);
+        // Nhấp xem lịch nạp lại các suất giao với ngày đã chọn.
         bar.Controls.Add(LichChieuUi.Nut("Xem lịch", (_, _) => Tai()));
         layout.Controls.Add(bar, 0, 0);
         layout.Controls.Add(_bang, 0, 1);
         layout.Controls.Add(_count, 0, 2);
         Controls.Add(layout);
+        // Khi mở cửa sổ lịch phòng, tải lịch ngày khởi tạo.
         Load += (_, _) => Tai();
     }
 
+    /// <summary>
+    /// Nạp lịch giao với ngày đang chọn qua SuatChieuDAL.LayLichPhongTrongNgay rồi hiển thị bảng và số suất chiếm phòng.
+    /// </summary>
     private void Tai()
     {
         try

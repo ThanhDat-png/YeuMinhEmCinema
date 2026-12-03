@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace YeuMinhEmCinema.Web.ViewModels;
-
 /// <summary>Chỉ nhận trường cho khách hàng, không nhận vai trò hoặc mã tài khoản từ form.</summary>
 public class DangNhapModel
 {
@@ -21,7 +20,6 @@ public class DangNhapModel
         get;
         set;
     } = "";
-
     public string? ReturnUrl
     {
         get;

@@ -1,5 +1,5 @@
 ﻿-- T07: chỉ cộng thêm danh mục thể loại; không đổi Phim, giao dịch hay hợp đồng Web.
-USE YeuMinhEmCinema;
+USE YeuMinhEmCinema_Test;
 GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;

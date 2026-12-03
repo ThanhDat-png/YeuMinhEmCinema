@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 
 namespace YeuMinhEmCinema.Admin;
-
 /// <summary>
 /// Bảng màu Cinema Blue cho WinForms. Chỉ đổi cách hiển thị control,
 /// không thay đổi dữ liệu, phân quyền hoặc trình xử lý nghiệp vụ.
@@ -16,14 +15,14 @@ internal static class AdminTheme
     internal static readonly Color Muted = Color.FromArgb(84, 107, 135);
     internal static readonly Color Border = Color.FromArgb(209, 223, 240);
     internal static readonly Color Selection = Color.FromArgb(219, 234, 254);
-
     internal static readonly Color SidebarText = Color.FromArgb(221, 235, 255);
     internal static readonly Color SidebarHover = Color.FromArgb(27, 54, 87);
-
     // Weak references tránh giữ lại form/control đã đóng.
     private static readonly ConditionalWeakTable<Control, object> Styled = new();
     private static bool initialized;
-
+    /// <summary>
+    /// Đăng ký áp dụng giao diện lúc Application.Idle một lần để các form đang mở dùng bảng màu chung.
+    /// </summary>
     internal static void Initialize()
     {
         if (initialized)
@@ -35,6 +34,11 @@ internal static class AdminTheme
         Application.Idle += ApplyOpenForms;
     }
 
+    /// <summary>
+    /// Duyệt các form đang mở trong sự kiện Idle và áp dụng giao diện qua Apply.
+    /// </summary>
+    /// <param name="sender">Đối tượng phát sinh sự kiện giao diện.</param>
+    /// <param name="e">Thông tin sự kiện do WinForms truyền vào.</param>
     private static void ApplyOpenForms(object? sender, EventArgs e)
     {
         // Bao gồm form đăng nhập, màn hình chính và các hộp thoại ShowDialog.
@@ -44,6 +48,10 @@ internal static class AdminTheme
         }
     }
 
+    /// <summary>
+    /// Đánh dấu control đã tạo kiểu, áp dụng kiểu theo loại, xử lý control thêm sau và duyệt các control con.
+    /// </summary>
+    /// <param name="control">Control cần áp dụng kiểu hoặc vùng bo góc.</param>
     internal static void Apply(Control control)
     {
         if (control.IsDisposed || Styled.TryGetValue(control, out _))
@@ -61,6 +69,11 @@ internal static class AdminTheme
         }
     }
 
+    /// <summary>
+    /// Áp dụng giao diện cho control vừa được thêm vào cây giao diện.
+    /// </summary>
+    /// <param name="sender">Đối tượng phát sinh sự kiện giao diện.</param>
+    /// <param name="e">Control vừa được thêm vào cây giao diện.</param>
     private static void OnControlAdded(object? sender, ControlEventArgs e)
     {
         if (e.Control is not null)
@@ -69,11 +82,16 @@ internal static class AdminTheme
         }
     }
 
+    /// <summary>
+    /// Chọn cách tạo kiểu theo loại control, ánh xạ màu, xử lý riêng bảng, nút và các vùng bề mặt Admin.
+    /// </summary>
+    /// <param name="control">Control cần áp dụng kiểu hoặc vùng bo góc.</param>
     private static void StyleControl(Control control)
     {
         if (control is DataGridView grid)
         {
             StyleGrid(grid);
+
             return;
         }
 
@@ -86,9 +104,9 @@ internal static class AdminTheme
             control.ForeColor = Text;
         }
         else if (control is Panel && control.BackColor.ToArgb() == SystemColors.Control.ToArgb())
-        {
-            control.BackColor = Surface;
-        }
+            {
+                control.BackColor = Surface;
+            }
 
         if (control.Name is "pnlSidebar" or "pnlBrand" or "flpNav")
         {
@@ -103,6 +121,7 @@ internal static class AdminTheme
         if (control is Button button)
         {
             StyleButton(button);
+
             if (button.Width >= 75 && button.Height >= 28)
             {
                 SoftCorners.Attach(button, 10);
@@ -112,6 +131,10 @@ internal static class AdminTheme
         StyleSurface(control);
     }
 
+    /// <summary>
+    /// Áp dụng màu và bo góc cho các vùng có tên đặc biệt, thẻ tổng hợp và biểu đồ doanh thu.
+    /// </summary>
+    /// <param name="control">Control cần áp dụng kiểu hoặc vùng bo góc.</param>
     private static void StyleSurface(Control control)
     {
         // Chỉ trang trí các khối có sẵn, không thay control hay gắn lại sự kiện nghiệp vụ.
@@ -159,6 +182,10 @@ internal static class AdminTheme
         }
     }
 
+    /// <summary>
+    /// Định dạng nút điều hướng hoặc nút thao tác bằng bảng màu Admin, cấu hình viền và màu khi rê, bấm chuột.
+    /// </summary>
+    /// <param name="button">Nút cần áp dụng kiểu giao diện Admin.</param>
     private static void StyleButton(Button button)
     {
         bool navigation = button.Name.StartsWith("btnNav", StringComparison.Ordinal);
@@ -174,12 +201,15 @@ internal static class AdminTheme
             button.FlatAppearance.MouseDownBackColor = button.BackColor == Primary ? Primary : SidebarHover;
             button.UseVisualStyleBackColor = false;
             SoftCorners.Attach(button, 10);
+
             return;
         }
 
         // Nút phụ dùng màu xanh nhạt; giữ màu ghế và thao tác nguy hiểm.
-        if (button.Width >= 75 && (Is(button.BackColor, 51, 65, 85)
-            || Is(button.BackColor, 71, 85, 105) || Is(button.BackColor, 15, 23, 42)))
+        if (button.Width >= 75
+            && (Is(button.BackColor, 51, 65, 85)
+            || Is(button.BackColor, 71, 85, 105)
+            || Is(button.BackColor, 15, 23, 42)))
         {
             button.BackColor = Selection;
             button.ForeColor = Text;
@@ -199,6 +229,10 @@ internal static class AdminTheme
         button.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(button.BackColor, .08f);
     }
 
+    /// <summary>
+    /// Định dạng DataGridView theo giao diện chung: tiêu đề, khoảng đệm, dòng xen kẽ và màu chọn.
+    /// </summary>
+    /// <param name="grid">Bảng giao diện cần gắn dữ liệu, định dạng, lấy dòng hoặc xuất dữ liệu.</param>
     private static void StyleGrid(DataGridView grid)
     {
         grid.EnableHeadersVisualStyles = false;
@@ -223,6 +257,11 @@ internal static class AdminTheme
         grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = Text;
     }
 
+    /// <summary>
+    /// Ánh xạ các màu nền cũ được nhận diện sang bảng màu Admin.
+    /// </summary>
+    /// <param name="color">Màu đầu vào cần nhận diện hoặc ánh xạ.</param>
+    /// <returns>Màu nền mới nếu nhận diện được, nếu không giữ màu đầu vào.</returns>
     private static Color MapBackground(Color color)
     {
         if (Is(color, 211, 47, 47) || Is(color, 37, 99, 235))
@@ -253,10 +292,17 @@ internal static class AdminTheme
         return color;
     }
 
+    /// <summary>
+    /// Ánh xạ các màu chữ cũ được nhận diện sang màu chữ chính hoặc phụ của Admin.
+    /// </summary>
+    /// <param name="color">Màu đầu vào cần nhận diện hoặc ánh xạ.</param>
+    /// <returns>Màu chữ tương ứng hoặc màu ban đầu nếu không cần ánh xạ.</returns>
     private static Color MapForeground(Color color)
     {
         if (color.ToArgb() == SystemColors.ControlText.ToArgb()
-            || Is(color, 24, 24, 27) || Is(color, 15, 23, 42) || Is(color, 30, 41, 59))
+            || Is(color, 24, 24, 27)
+            || Is(color, 15, 23, 42)
+            || Is(color, 30, 41, 59))
         {
             return Text;
         }
@@ -269,6 +315,14 @@ internal static class AdminTheme
         return color;
     }
 
+    /// <summary>
+    /// So sánh một màu đục với bộ ba RGB để nhận diện màu cũ khi áp dụng giao diện.
+    /// </summary>
+    /// <param name="color">Màu đầu vào cần nhận diện hoặc ánh xạ.</param>
+    /// <param name="red">Giá trị thành phần đỏ cần so sánh.</param>
+    /// <param name="green">Giá trị thành phần xanh lá cần so sánh.</param>
+    /// <param name="blue">Giá trị thành phần xanh dương cần so sánh.</param>
+    /// <returns>True khi alpha bằng 255 và cả ba thành phần màu khớp.</returns>
     private static bool Is(Color color, int red, int green, int blue)
     {
         return color.A == 255 && color.R == red && color.G == green && color.B == blue;
